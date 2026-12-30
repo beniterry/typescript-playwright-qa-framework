@@ -2,6 +2,7 @@
 node_modules/
 
 LEARNING.md
+
 # Playwright generated artifacts
 /test-results/
 /playwright-report/
