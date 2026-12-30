@@ -1,7 +1,7 @@
 # Installed dependencies (restored via npm install)
 node_modules/
 
-/LEARNING
+/LEARNING.md
 # Playwright generated artifacts
 /test-results/
 /playwright-report/
