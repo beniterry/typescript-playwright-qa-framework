@@ -1,0 +1,8 @@
+# Installed dependencies (restored via npm install)
+node_modules/
+
+# Playwright generated artifacts
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/

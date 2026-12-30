@@ -1,0 +1,16 @@
+{
+  "name": "typescript-playwright-qa-framework",
+  "version": "1.0.0",
+  "description": "Learning project for Playwright + TypeScript test automation against SauceDemo.",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12"
+  }
+}
