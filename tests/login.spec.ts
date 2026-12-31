@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { LoginPage } from '../pages/LoginPage';
+import { InventoryPage } from '../pages/InventoryPage';
 
 // Public demo credentials listed on the SauceDemo login page.
 const VALID_USER = 'standard_user';
@@ -7,34 +9,27 @@ const DEMO_PASSWORD = 'secret_sauce';
 
 test.describe('Login', () => {
   test('logs in successfully with valid credentials', async ({ page }) => {
-    // Uses baseURL from playwright.config.ts so we don't repeat the full URL.
-    await page.goto('/');
+    const loginPage = new LoginPage(page);
+    const inventoryPage = new InventoryPage(page);
 
-    // Using getByTestId (mapped to `data-test` in config) because SauceDemo's
-    // inputs do not have <label> elements associated with them.
-    await page.getByTestId('username').fill(VALID_USER);
-    await page.getByTestId('password').fill(DEMO_PASSWORD);
-    // Prefer getByRole for interactive controls like buttons because it checks
-    // both the element's accessible role and its visible text.
-    await page.getByRole('button', { name: 'Login' }).click();
+    await loginPage.goto();
+    await loginPage.login(VALID_USER, DEMO_PASSWORD);
 
-    // Web-first assertions automatically retry until the condition is true or timeout.
+    // Web-first assertions stay in the test so what is being verified is obvious at a glance.
     await expect(page).toHaveURL(/\/inventory\.html$/);
-    await expect(page.getByText('Products')).toBeVisible();
+    await expect(inventoryPage.heading).toBeVisible();
   });
 
   test('shows an error message for a locked-out user', async ({ page }) => {
-    // Each test starts fresh on the login page so tests stay completely independent.
-    await page.goto('/');
+    // Each test creates fresh page objects tied to its own isolated browser context.
+    const loginPage = new LoginPage(page);
 
-    await page.getByTestId('username').fill(LOCKED_OUT_USER);
-    await page.getByTestId('password').fill(DEMO_PASSWORD);
-    await page.getByRole('button', { name: 'Login' }).click();
+    await loginPage.goto();
+    await loginPage.login(LOCKED_OUT_USER, DEMO_PASSWORD);
 
     // Verify both the user-facing error text and that the user stays on the login page.
-    const errorMessage = page.getByTestId('error');
-    await expect(errorMessage).toBeVisible();
-    await expect(errorMessage).toContainText('Sorry, this user has been locked out.');
+    await expect(loginPage.errorMessage).toBeVisible();
+    await expect(loginPage.errorMessage).toContainText('Sorry, this user has been locked out.');
     await expect(page).not.toHaveURL(/\/inventory\.html$/);
   });
 });
