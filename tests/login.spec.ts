@@ -1,11 +1,9 @@
+// Imports the default Playwright `test` (NOT the logged-in fixture) because
+// login tests must start logged out and control which user tries to sign in.
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage';
 import { InventoryPage } from '../pages/InventoryPage';
-
-// Public demo credentials listed on the SauceDemo login page.
-const VALID_USER = 'standard_user';
-const LOCKED_OUT_USER = 'locked_out_user';
-const DEMO_PASSWORD = 'secret_sauce';
+import { USERS } from '../test-data/sauceDemo';
 
 test.describe('Login', () => {
   test('logs in successfully with valid credentials', async ({ page }) => {
@@ -13,7 +11,7 @@ test.describe('Login', () => {
     const inventoryPage = new InventoryPage(page);
 
     await loginPage.goto();
-    await loginPage.login(VALID_USER, DEMO_PASSWORD);
+    await loginPage.login(USERS.standard.username, USERS.standard.password);
 
     // Web-first assertions stay in the test so what is being verified is obvious at a glance.
     await expect(page).toHaveURL(/\/inventory\.html$/);
@@ -25,7 +23,7 @@ test.describe('Login', () => {
     const loginPage = new LoginPage(page);
 
     await loginPage.goto();
-    await loginPage.login(LOCKED_OUT_USER, DEMO_PASSWORD);
+    await loginPage.login(USERS.lockedOut.username, USERS.lockedOut.password);
 
     // Verify both the user-facing error text and that the user stays on the login page.
     await expect(loginPage.errorMessage).toBeVisible();
